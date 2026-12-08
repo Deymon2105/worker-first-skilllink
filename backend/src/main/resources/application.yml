@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: skilllink
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/skilllink}
+    username: ${DB_USER:skilllink}
+    password: ${DB_PASSWORD:skilllink}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+
+server:
+  port: 8080
+
+app:
+  jwt:
+    # HS256: el secreto debe tener al menos 32 bytes. Sobrescribir con JWT_SECRET en .env.
+    secret: ${JWT_SECRET:dev-only-secret-change-me-please-at-least-32-bytes-long-1234567890}
+    access-token-minutes: 15
+    refresh-token-days: 7
+    issuer: skilllink
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:4200}

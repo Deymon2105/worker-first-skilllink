@@ -1,0 +1,25 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Entorno / secretos
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+logs/
+
+# Node / Angular (refuerzo a nivel raíz)
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Java / Maven (refuerzo a nivel raíz)
+backend/target/
