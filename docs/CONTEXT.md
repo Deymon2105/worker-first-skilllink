@@ -161,18 +161,38 @@ exceptions/     # @RestControllerAdvice + ProblemDetail
 
 ### Frontend
 
+Angular 22 standalone, **zoneless**, CSR puro (sin SSR). Estado con **Signals**; sin Angular Material.
+
 ```
 src/app/
-  core/         # AuthService (token en memoria), interceptores, guards, modelos
-  shared/       # navbar, footer, cards, toast, iconos por slug
-  features/     # home, auth, catalogo, servicio, publicar, perfil, solicitudes (lazy)
-  environments/ # apiUrl
+  app.config.ts      # router, HttpClient, interceptor, refresh inicial
+  app.routes.ts      # rutas lazy + guards
+  app.ts             # shell: header + router-outlet + footer + toasts
+  core/
+    models.ts        # contratos de la API (espejo de los DTOs)
+    problem.ts       # mensaje de error desde ProblemDetail + validación de rutas internas
+    toast.service.ts
+    auth/            # AuthService, authInterceptor, guards (auth/trabajador/invitado)
+    services/        # catalogo, servicio, perfil, solicitud
+  shared/            # header, footer, toast, servicio-card, icono-categoria, precio-rango.pipe
+  features/
+    home/
+    categorias/
+    catalogo/        # catálogo + detalle de servicio
+    perfil-publico/
+    auth/            # login + registro
+    panel/           # layout con tabs, mis servicios, form servicio, solicitudes, mi perfil
+    no-encontrado/
 ```
 
-- Router con lazy loading por feature.
-- `HttpClient` con `withFetch()`.
-- Interceptor que adjunta el access token y, ante `401`, intenta `/auth/refresh` una vez.
+- Router con lazy loading por feature y `title` por ruta.
+- `HttpClient` con `withFetch()` y `withInterceptors([authInterceptor])`.
+- Interceptor: adjunta el access token y, ante `401`, hace **un** refresh (single-flight) y reintenta la petición original.
+- `provideAppInitializer`: al cargar la SPA intenta `/auth/refresh` para restaurar la sesión desde la cookie; si no hay cookie, arranca anónima.
+- Login/registro redirigen a `retorno` solo si es una ruta interna (`rutaInterna`), evitando open redirects.
 - Los datos **siempre** vienen de la API; no hay mocks en el frontend.
+- `ServicioResumenDto` incluye `activo` para que "Mis servicios" muestre publicado/pausado sin pedir el detalle.
+- Iconos de categoría: `@switch (slug)` con SVG inline en `shared/icono-categoria.ts` (nunca `innerHTML` con datos de la DB).
 
 ## 9. Seguridad y privacidad
 
@@ -197,8 +217,26 @@ src/app/
 
 ## 11. Roadmap
 
-0. **Bootstrap:** monorepo, Docker/Postgres, Flyway, `pom.xml` limpio, SSR desactivado.
-1. **Backend:** entidades, repos, DTOs, auth (registro/login/refresh), catálogo, servicios, solicitudes.
-2. **Frontend:** shell, auth (login/registro), catálogo y detalle.
-3. **CRUD + perfil:** publicar/editar servicio, perfil propio, solicitudes.
+0. **Bootstrap:** monorepo, Docker/Postgres, Flyway, `pom.xml` limpio, SSR desactivado. ✅
+1. **Backend:** entidades, repos, DTOs, auth (registro/login/refresh), catálogo, servicios, solicitudes. ✅
+2. **Frontend shell y auth:** shell, login/registro, catálogo y detalle. ✅
+3. **CRUD + perfil:** publicar/editar servicio, perfil propio, solicitudes + panel. ✅
 4. **Hardening:** validaciones, manejo de errores, tests (servicios + integración), README de arranque.
+
+## 12. Estado del frontend (Fase 3)
+
+Verificado con Firefox headless (WebDriver) contra el backend real:
+
+- Home (6 servicios, 12 categorías), catálogo con filtros y paginación, detalle, 404.
+- Registro → guard redirige a crear perfil → crear perfil → publicar servicio → editar (prefill correcto) → pausar/reactivar → logout.
+- Solicitud de contacto: el contacto está oculto antes de aceptar, visible para ambas partes después de aceptar.
+- `localStorage` vacío: la sesión vive en memoria + cookie `HttpOnly`.
+
+Pendiente / deuda conocida:
+
+- Tests unitarios de componentes y servicios; no hay suite aún.
+- La subida de imágenes no existe: solo `imagen_url` externa.
+- `confirm()` nativo para dar de baja un servicio (aceptable en MVP, reemplazable por un diálogo propio).
+- Sin CSP explícita; recomendable al endurecer XSS.
+- La cookie de refresh depende de `cookie-secure`; en producción debe ser `true` y HTTPS.
+

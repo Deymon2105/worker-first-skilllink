@@ -12,6 +12,7 @@ public record ServicioResumenDto(
         BigDecimal precioMax,
         String moneda,
         String imagenUrl,
+        boolean activo,
         String perfilUsername,
         String perfilNombre,
         List<ComunaDto> comunas) {

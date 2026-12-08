@@ -65,6 +65,7 @@ final class Mappers {
                 s.getPrecioMax(),
                 s.getMoneda(),
                 s.getImagenUrl(),
+                s.isActivo(),
                 s.getPerfil().getUsername(),
                 s.getPerfil().getPersona().getNombres(),
                 comunas(s.getPerfil().getComunas()));
