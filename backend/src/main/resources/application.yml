@@ -27,5 +27,7 @@ app:
     access-token-minutes: 15
     refresh-token-days: 7
     issuer: skilllink
+    # En dev (http) debe ser false. En producci\u00f3n (https) poner JWT_COOKIE_SECURE=true.
+    cookie-secure: ${JWT_COOKIE_SECURE:false}
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
