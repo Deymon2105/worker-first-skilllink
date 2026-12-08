@@ -16,7 +16,7 @@ A diferencia de un portal de empleo tradicional, SkillLink prioriza la **oferta 
 
 ## 2. Objetivo de esta etapa
 
-Pasar del prototipo estático (`SkillLinkPrototype/`) a una aplicación funcional:
+Los estilos y la estructura del prototipo estático original ya fueron integrados en la app Angular: `frontend/src/styles.scss` y los componentes de `features/`. El prototipo se eliminó del working tree y queda como referencia en el historial de Git.
 
 - **Backend:** Spring Boot + PostgreSQL (datos reales, autenticación, persistencia).
 - **Frontend:** Angular (consumo de API, sin mocks).
