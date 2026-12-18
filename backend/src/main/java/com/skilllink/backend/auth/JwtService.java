@@ -10,6 +10,8 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import javax.crypto.SecretKey;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -18,10 +20,18 @@ public class JwtService {
     private final SecretKey key;
     private final JwtProperties props;
 
-    public JwtService(JwtProperties props) {
-        byte[] secret = props.secret() == null
-                ? new byte[0]
-                : props.secret().getBytes(StandardCharsets.UTF_8);
+    public JwtService(JwtProperties props, Environment environment) {
+        String secreto = props.secret();
+        if (secreto == null || secreto.isBlank()) {
+            throw new IllegalStateException("JWT_SECRET debe tener al menos 32 bytes");
+        }
+        if (environment.acceptsProfiles(Profiles.of("prod"))
+                && props.devSecret() != null
+                && props.devSecret().equals(secreto)) {
+            throw new IllegalStateException(
+                    "JWT_SECRET debe sobrescribirse con un valor propio en el perfil prod");
+        }
+        byte[] secret = secreto.getBytes(StandardCharsets.UTF_8);
         if (secret.length < 32) {
             throw new IllegalStateException("JWT_SECRET debe tener al menos 32 bytes");
         }

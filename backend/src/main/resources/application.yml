@@ -23,7 +23,9 @@ server:
 app:
   jwt:
     # HS256: el secreto debe tener al menos 32 bytes. Sobrescribir con JWT_SECRET en .env.
-    secret: ${JWT_SECRET:dev-only-secret-change-me-please-at-least-32-bytes-long-1234567890}
+    # Valor dev únicamente: el perfil "prod" rechaza el arranque si se usa.
+    dev-secret: dev-only-secret-change-me-please-at-least-32-bytes-long-1234567890
+    secret: ${JWT_SECRET:${app.jwt.dev-secret}}
     access-token-minutes: 15
     refresh-token-days: 7
     issuer: skilllink
