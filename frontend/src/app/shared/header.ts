@@ -10,7 +10,7 @@ import { AuthService } from '../core/auth/auth.service';
     <header class="header">
       <div class="container">
         <a routerLink="/" class="logo" (click)="cerrarTodo()">
-          <div class="logo-icon">🔗</div>
+          <img class="logo-icon" src="/logo-skilllink.svg" alt="" aria-hidden="true" width="38" height="38" />
           <span>SkillLink</span>
         </a>
 
@@ -160,13 +160,13 @@ import { AuthService } from '../core/auth/auth.service';
         color: var(--accent);
       }
       .dropdown-salir {
-        color: #fca5a5;
+        color: #b91c1c;
         border-top: 1px solid var(--border);
         margin-top: 4px;
         border-radius: 0 0 6px 6px;
       }
       .dropdown-salir:hover {
-        background: rgba(239, 68, 68, 0.12);
+        background: #fef2f2;
       }
       @media (max-width: 900px) {
         .usuario-nombre {

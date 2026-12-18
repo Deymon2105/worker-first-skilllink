@@ -27,7 +27,7 @@ function clavesIguales(control: AbstractControl): ValidationErrors | null {
     <section class="auth-page">
       <div class="auth-card auth-card-ancha">
         <a routerLink="/" class="logo auth-logo">
-          <div class="logo-icon">🔗</div>
+          <img class="logo-icon" src="/logo-skilllink.svg" alt="" aria-hidden="true" width="38" height="38" />
           <span>SkillLink</span>
         </a>
 

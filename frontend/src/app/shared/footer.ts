@@ -11,7 +11,7 @@ import { RouterLink } from '@angular/router';
         <div class="footer-grid">
           <div class="footer-brand">
             <a routerLink="/" class="logo">
-              <div class="logo-icon">🔗</div>
+              <img class="logo-icon" src="/logo-skilllink.svg" alt="" aria-hidden="true" width="38" height="38" />
               <span>SkillLink</span>
             </a>
             <p>
@@ -40,7 +40,7 @@ import { RouterLink } from '@angular/router';
         </div>
 
         <div class="footer-bottom">
-          © {{ anio }} SkillLink. Proyecto académico — Duoc UC.
+          © {{ anio }} SkillLink. Todos los derechos reservados.
         </div>
       </div>
     </footer>

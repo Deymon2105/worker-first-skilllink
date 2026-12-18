@@ -13,8 +13,8 @@ import { ServicioCard } from '../../shared/servicio-card';
   imports: [RouterLink, IconoCategoria, ServicioCard],
   template: `
     <section class="hero">
-      <div class="hero-bg"></div>
       <div class="hero-content animate-in">
+        <p class="hero-eyebrow">Talento local, contacto directo</p>
         <h1>Conecta tu talento con <span class="accent">oportunidades reales</span></h1>
         <p class="subtitle">
           SkillLink une a profesionales y trabajadores independientes con quienes
