@@ -76,16 +76,14 @@ import { PrecioRangoPipe } from '../../shared/precio-rango.pipe';
                   >
                     {{ servicio.activo ? 'Pausar' : 'Reactivar' }}
                   </button>
-                  @if (servicio.activo) {
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-outline-danger"
-                      [disabled]="procesando() === servicio.id"
-                      (click)="darDeBaja(servicio)"
-                    >
-                      Dar de baja
-                    </button>
-                  }
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    [disabled]="procesando() === servicio.id"
+                    (click)="darDeBaja(servicio)"
+                  >
+                    Dar de baja
+                  </button>
                 </div>
               </div>
             </article>
@@ -152,7 +150,7 @@ export class MisServiciosPage implements OnInit {
 
   darDeBaja(servicio: ServicioResumen): void {
     const confirmado = confirm(
-      `¿Dar de baja "${servicio.titulo}"? Dejará de aparecer en el catálogo y conservará el historial de solicitudes.`,
+      `¿Dar de baja "${servicio.titulo}"? Se eliminará de tus servicios y del catálogo de forma definitiva, conservando el historial de solicitudes.`,
     );
     if (!confirmado) {
       return;
@@ -163,10 +161,8 @@ export class MisServiciosPage implements OnInit {
       .pipe(finalize(() => this.procesando.set(null)))
       .subscribe({
         next: () => {
-          this.servicios.update((lista) =>
-            lista.map((item) => (item.id === servicio.id ? { ...item, activo: false } : item)),
-          );
-          this.toast.info('Servicio dado de baja. Puedes reactivarlo cuando quieras.');
+          this.servicios.update((lista) => lista.filter((item) => item.id !== servicio.id));
+          this.toast.info('Servicio dado de baja.');
         },
         error: (err) => this.toast.error(mensajeDeError(err)),
       });

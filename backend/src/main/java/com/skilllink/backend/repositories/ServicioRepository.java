@@ -8,9 +8,9 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 public interface ServicioRepository
         extends JpaRepository<Servicio, Long>, JpaSpecificationExecutor<Servicio> {
 
-    List<Servicio> findByPerfilIdAndActivoTrueOrderByCreatedAtDesc(Long perfilId);
+    List<Servicio> findByPerfilIdAndActivoTrueAndEliminadoFalseOrderByCreatedAtDesc(Long perfilId);
 
-    List<Servicio> findByPerfilIdOrderByCreatedAtDesc(Long perfilId);
+    List<Servicio> findByPerfilIdAndEliminadoFalseOrderByCreatedAtDesc(Long perfilId);
 
-    long countByPerfilIdAndActivoTrue(Long perfilId);
+    long countByPerfilIdAndActivoTrueAndEliminadoFalse(Long perfilId);
 }

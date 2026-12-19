@@ -21,7 +21,7 @@ import { ToastService } from '../../core/toast.service';
         <h1>Inicia sesión</h1>
         <p class="auth-subtitulo">Vuelve a tus servicios, solicitudes y perfil.</p>
 
-        <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+        <form [formGroup]="form" (ngSubmit)="enviar()" novalidate autocomplete="off">
           @if (error()) {
             <div class="alerta alerta-error" role="alert">{{ error() }}</div>
           }
@@ -33,7 +33,7 @@ import { ToastService } from '../../core/toast.service';
               type="email"
               class="form-control"
               formControlName="email"
-              autocomplete="email"
+              autocomplete="off"
               placeholder="tu@correo.cl"
             />
             @if (form.controls.email.touched && form.controls.email.invalid) {
@@ -48,7 +48,7 @@ import { ToastService } from '../../core/toast.service';
               type="password"
               class="form-control"
               formControlName="password"
-              autocomplete="current-password"
+              autocomplete="new-password"
               placeholder="Tu contraseña"
             />
             @if (form.controls.password.touched && form.controls.password.invalid) {

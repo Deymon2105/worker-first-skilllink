@@ -40,7 +40,7 @@ public class PerfilServiceImpl implements PerfilService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Perfil no encontrado"));
         return new PerfilPaginaDto(
                 Mappers.perfil(perfil),
-                servicioRepository.findByPerfilIdAndActivoTrueOrderByCreatedAtDesc(perfil.getId())
+                servicioRepository.findByPerfilIdAndActivoTrueAndEliminadoFalseOrderByCreatedAtDesc(perfil.getId())
                         .stream()
                         .map(Mappers::servicioResumen)
                         .toList());

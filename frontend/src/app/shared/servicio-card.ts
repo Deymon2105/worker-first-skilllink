@@ -10,15 +10,15 @@ import { PrecioRangoPipe } from './precio-rango.pipe';
   imports: [RouterLink, IconoCategoria, PrecioRangoPipe],
   template: `
     <article class="service-card-new">
-      <a class="service-img-new" [routerLink]="['/servicios', servicio().id]">
+      <div class="service-img-new" aria-hidden="true">
         @if (servicio().imagenUrl) {
-          <img [src]="servicio().imagenUrl" [alt]="servicio().titulo" loading="lazy" />
+          <img [src]="servicio().imagenUrl" alt="" loading="lazy" />
         } @else {
           <div class="service-img-placeholder">
             <app-icono-categoria [slug]="servicio().categoria.slug" />
           </div>
         }
-      </a>
+      </div>
 
       <div class="service-body-new">
         <div class="service-header-row">
@@ -26,7 +26,7 @@ import { PrecioRangoPipe } from './precio-rango.pipe';
         </div>
 
         <h3>
-          <a [routerLink]="['/servicios', servicio().id]">{{ servicio().titulo }}</a>
+          <a class="service-title-link" [routerLink]="['/servicios', servicio().id]">{{ servicio().titulo }}</a>
         </h3>
         <p class="service-desc">{{ servicio().descripcion }}</p>
 
@@ -38,22 +38,41 @@ import { PrecioRangoPipe } from './precio-rango.pipe';
             </svg>
             {{ servicio().perfilNombre }}
           </span>
-          @if (servicio().comunas.length > 0) {
-            <span class="service-location">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
-              {{ comunasResumen() }}
-            </span>
+        </div>
+
+        <div class="service-cobertura">
+          <span class="service-cobertura-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            Cobertura:
+          </span>
+          @if (comunasVisibles().length > 0) {
+            @for (comuna of comunasVisibles(); track comuna.id) {
+              <span class="cobertura-chip" [class.cobertura-chip-match]="comuna.id === comunaFiltrada()">
+                {{ comuna.nombre }}
+              </span>
+            }
+            @if (comunasRestantes() > 0) {
+              <span class="cobertura-chip cobertura-chip-mas" [attr.title]="comunasTodasTexto()" aria-hidden="true">
+                +{{ comunasRestantes() }}
+              </span>
+              <span class="sr-only">y {{ comunasRestantes() }} comunas más: {{ comunasRestantesTexto() }}</span>
+            }
+          } @else {
+            <span class="cobertura-vacia">Cobertura no especificada</span>
           }
         </div>
 
         <div class="service-footer-new">
           <div class="service-price-new">
+            @if (etiquetaPrecio(); as etiqueta) {
+              <span class="price-label">{{ etiqueta }}</span>
+            }
             <span class="price-value">{{ servicio().precioMin | precioRango: servicio().precioMax : servicio().moneda }}</span>
           </div>
-          <a class="btn btn-sm btn-outline" [routerLink]="['/servicios', servicio().id]">Ver detalle</a>
+          <span class="service-ver-link" aria-hidden="true">Ver detalle</span>
         </div>
       </div>
     </article>
@@ -61,14 +80,40 @@ import { PrecioRangoPipe } from './precio-rango.pipe';
 })
 export class ServicioCard {
   readonly servicio = input.required<ServicioResumen>();
+  readonly comunaFiltrada = input<number | null>(null);
 
-  readonly comunasResumen = computed(() => {
+  private readonly comunasOrdenadas = computed(() => {
     const comunas = this.servicio().comunas;
-    if (comunas.length === 0) {
-      return '';
+    const filtrada = this.comunaFiltrada();
+    if (filtrada === null) {
+      return comunas;
     }
-    const nombres = comunas.slice(0, 2).map((c) => c.nombre);
-    const resto = comunas.length - nombres.length;
-    return resto > 0 ? `${nombres.join(', ')} +${resto}` : nombres.join(', ');
+    const match = comunas.find((c) => c.id === filtrada);
+    if (!match) {
+      return comunas;
+    }
+    return [match, ...comunas.filter((c) => c.id !== filtrada)];
+  });
+
+  readonly comunasVisibles = computed(() => this.comunasOrdenadas().slice(0, 3));
+
+  readonly comunasRestantes = computed(
+    () => this.comunasOrdenadas().length - this.comunasVisibles().length,
+  );
+
+  readonly comunasTodasTexto = computed(() =>
+    this.comunasOrdenadas().map((c) => c.nombre).join(', '),
+  );
+
+  readonly comunasRestantesTexto = computed(() =>
+    this.comunasOrdenadas()
+      .slice(this.comunasVisibles().length)
+      .map((c) => c.nombre)
+      .join(', '),
+  );
+
+  readonly etiquetaPrecio = computed(() => {
+    const s = this.servicio();
+    return s.precioMin == null && s.precioMax == null ? '' : 'Tarifa estimada';
   });
 }

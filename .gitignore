@@ -23,3 +23,9 @@ frontend/.angular/
 
 # Java / Maven (refuerzo a nivel raíz)
 backend/target/
+
+# Agentes / Impeccable
+.agent/
+.agents/
+.impeccable/
+.opencode/

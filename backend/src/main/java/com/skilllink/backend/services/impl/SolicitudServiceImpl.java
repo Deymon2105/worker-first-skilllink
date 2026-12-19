@@ -36,7 +36,7 @@ public class SolicitudServiceImpl implements SolicitudService {
         Servicio servicio = servicioRepository.findById(servicioId)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Servicio no encontrado"));
 
-        if (!servicio.isActivo()) {
+        if (!servicio.isActivo() || servicio.isEliminado()) {
             throw new SolicitudInvalidaException("El servicio ya no est\u00e1 disponible");
         }
         if (servicio.getPerfil().getPersona().getId().equals(personaId)) {

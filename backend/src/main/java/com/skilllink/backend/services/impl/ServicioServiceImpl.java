@@ -57,7 +57,7 @@ public class ServicioServiceImpl implements ServicioService {
     public ServicioDetalleDto detalle(Long id) {
         Servicio servicio = servicioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Servicio no encontrado"));
-        if (!servicio.isActivo()) {
+        if (!servicio.isActivo() || servicio.isEliminado()) {
             throw new RecursoNoEncontradoException("Servicio no encontrado");
         }
         return Mappers.servicioDetalle(servicio);
@@ -67,7 +67,7 @@ public class ServicioServiceImpl implements ServicioService {
     @Transactional(readOnly = true)
     public List<ServicioResumenDto> misServicios(Long personaId) {
         Perfil perfil = perfilPorPersona(personaId);
-        return servicioRepository.findByPerfilIdOrderByCreatedAtDesc(perfil.getId()).stream()
+        return servicioRepository.findByPerfilIdAndEliminadoFalseOrderByCreatedAtDesc(perfil.getId()).stream()
                 .map(Mappers::servicioResumen)
                 .toList();
     }
@@ -119,8 +119,10 @@ public class ServicioServiceImpl implements ServicioService {
     @Transactional
     public void eliminar(Long personaId, Long servicioId) {
         Servicio servicio = servicioPropio(personaId, servicioId);
-        // Baja l\u00f3gica: preserva el historial de solicitudes.
+        // Baja l\u00f3gica definitiva: se oculta del cat\u00e1logo y de "Mis servicios",
+        // preservando el historial de solicitudes.
         servicio.setActivo(false);
+        servicio.setEliminado(true);
     }
 
     /**
@@ -128,7 +130,9 @@ public class ServicioServiceImpl implements ServicioService {
      * en JPQL, que PostgreSQL no puede tipar ("lower(bytea)").
      */
     private Specification<Servicio> especificacion(Long categoriaId, Long comunaId, String texto) {
-        Specification<Servicio> spec = (root, query, cb) -> cb.isTrue(root.get("activo"));
+        Specification<Servicio> spec = (root, query, cb) -> cb.and(
+                cb.isTrue(root.get("activo")),
+                cb.isFalse(root.get("eliminado")));
 
         if (categoriaId != null) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("categoria").get("id"), categoriaId));
@@ -154,6 +158,7 @@ public class ServicioServiceImpl implements ServicioService {
 
     private Servicio servicioPropio(Long personaId, Long servicioId) {
         Servicio servicio = servicioRepository.findById(servicioId)
+                .filter(s -> !s.isEliminado())
                 .orElseThrow(() -> new RecursoNoEncontradoException("Servicio no encontrado"));
         if (!servicio.getPerfil().getPersona().getId().equals(personaId)) {
             throw new AccessDeniedException("No sos el due\u00f1o de este servicio");

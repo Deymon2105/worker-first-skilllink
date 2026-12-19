@@ -122,10 +122,10 @@ Base: `/api/v1`. Errores con `ProblemDetail` (RFC 7807).
 - `POST /perfiles` — crea el perfil del usuario (paso "quiero ofrecer servicios").
 - `GET /perfiles/me` — perfil propio para edición.
 - `PUT /perfiles/me` — edita perfil, username, cobertura y certificaciones.
-- `GET /servicios/mios` — servicios del usuario (incluye pausados).
+- `GET /servicios/mios` — servicios no eliminados del usuario (incluye pausados).
 - `POST /servicios` — crea servicio (requiere perfil).
 - `PUT /servicios/{id}` — edita (solo dueño).
-- `DELETE /servicios/{id}` — baja lógica (`activo=false`), solo dueño.
+- `DELETE /servicios/{id}` — baja lógica definitiva (`activo=false`, `eliminado=true`), solo dueño; oculta el servicio y preserva el historial de solicitudes.
 - `POST /servicios/{id}/solicitudes` — crea solicitud de contacto.
 - `GET /solicitudes/recibidas` — solicitudes sobre mis servicios (trabajador).
 - `GET /solicitudes/enviadas` — mis solicitudes (usuario).
@@ -133,7 +133,7 @@ Base: `/api/v1`. Errores con `ProblemDetail` (RFC 7807).
 
 Notas de implementación:
 
-- `GET /servicios/{id}` responde 404 si el servicio está pausado (baja lógica).
+- `GET /servicios/{id}` responde 404 si el servicio está pausado o eliminado.
 - `categoria` en el catálogo acepta `slug` (`programacion`) o `id` numérico.
 - El filtro se arma con `Specification` (dinámico), no con JPQL con parámetros null.
 

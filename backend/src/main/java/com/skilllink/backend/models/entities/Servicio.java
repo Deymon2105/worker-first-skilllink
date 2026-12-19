@@ -60,6 +60,9 @@ public class Servicio {
     @Column(nullable = false)
     private boolean activo = true;
 
+    @Column(nullable = false)
+    private boolean eliminado = false;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
