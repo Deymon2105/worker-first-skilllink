@@ -10,20 +10,25 @@ import { PrecioRangoPipe } from './precio-rango.pipe';
   imports: [RouterLink, IconoCategoria, PrecioRangoPipe],
   template: `
     <article class="service-card-new">
-      <div class="service-img-new" aria-hidden="true">
-        @if (servicio().imagenUrl) {
+      @if (servicio().imagenUrl) {
+        <div class="service-img-new" aria-hidden="true">
           <img [src]="servicio().imagenUrl" alt="" loading="lazy" />
-        } @else {
-          <div class="service-img-placeholder">
-            <app-icono-categoria [slug]="servicio().categoria.slug" />
-          </div>
-        }
-      </div>
+        </div>
+      }
 
       <div class="service-body-new">
-        <div class="service-header-row">
-          <span class="service-category-badge">{{ servicio().categoria.nombre }}</span>
-        </div>
+        @if (mostrarCategoria() || !servicio().imagenUrl) {
+          <div class="service-header-row">
+            @if (mostrarCategoria()) {
+              <span class="service-category-badge">{{ servicio().categoria.nombre }}</span>
+            }
+            @if (!servicio().imagenUrl) {
+              <span class="service-icon-badge" aria-hidden="true">
+                <app-icono-categoria [slug]="servicio().categoria.slug" />
+              </span>
+            }
+          </div>
+        }
 
         <h3>
           <a class="service-title-link" [routerLink]="['/servicios', servicio().id]">{{ servicio().titulo }}</a>
@@ -54,25 +59,29 @@ import { PrecioRangoPipe } from './precio-rango.pipe';
                 {{ comuna.nombre }}
               </span>
             }
-            @if (mostrarTodas()) {
-              @for (comuna of comunasRestantesLista(); track comuna.id) {
-                <span class="cobertura-chip">{{ comuna.nombre }}</span>
-              }
-            }
             @if (comunasRestantes() > 0) {
               <button
                 type="button"
                 class="cobertura-chip cobertura-chip-mas"
-                [attr.title]="comunasTodasTexto()"
                 [attr.aria-expanded]="mostrarTodas()"
+                [attr.aria-controls]="'cobertura-extra-' + servicio().id"
                 [attr.aria-label]="mostrarTodas()
                   ? 'Mostrar menos comunas'
                   : 'Mostrar ' + comunasRestantes() + (comunasRestantes() === 1 ? ' comuna más' : ' comunas más')"
                 (click)="mostrarTodas.set(!mostrarTodas())"
               >
-                {{ mostrarTodas() ? 'menos' : '+' + comunasRestantes() }}
+                {{ mostrarTodas() ? '−' : '+' + comunasRestantes() }}
               </button>
             }
+            <span
+              class="cobertura-extra"
+              [id]="'cobertura-extra-' + servicio().id"
+              [hidden]="!mostrarTodas()"
+            >
+              @for (comuna of comunasRestantesLista(); track comuna.id) {
+                <span class="cobertura-chip">{{ comuna.nombre }}</span>
+              }
+            </span>
           } @else {
             <span class="cobertura-vacia">Cobertura no especificada</span>
           }
@@ -94,6 +103,21 @@ import { PrecioRangoPipe } from './precio-rango.pipe';
 export class ServicioCard {
   readonly servicio = input.required<ServicioResumen>();
   readonly comunaFiltrada = input<number | null>(null);
+  readonly categoriaFiltrada = input<string | null>(null);
+
+  readonly mostrarCategoria = computed(() => {
+    const filtrada = this.categoriaFiltrada();
+    if (!filtrada) {
+      return true;
+    }
+    const categoria = this.servicio().categoria;
+    const buscada = filtrada.toLowerCase();
+    return !(
+      categoria.slug === filtrada ||
+      categoria.slug.toLowerCase() === buscada ||
+      String(categoria.id) === filtrada
+    );
+  });
 
   private readonly comunasOrdenadas = computed(() => {
     const comunas = this.servicio().comunas;
@@ -112,10 +136,6 @@ export class ServicioCard {
 
   readonly comunasRestantes = computed(
     () => this.comunasOrdenadas().length - this.comunasVisibles().length,
-  );
-
-  readonly comunasTodasTexto = computed(() =>
-    this.comunasOrdenadas().map((c) => c.nombre).join(', '),
   );
 
   readonly comunasRestantesLista = computed(() =>
