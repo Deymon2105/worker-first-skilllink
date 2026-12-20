@@ -4,7 +4,7 @@ description: Marketplace local para conectar trabajadores independientes con cli
 colors:
   ink: "#17312f"
   ink-soft: "#4d6462"
-  ink-muted: "#5f7472"
+  ink-muted: "#5c706e"
   paper: "#f7faf9"
   paper-warm: "#edf3f2"
   surface: "#ffffff"
@@ -37,9 +37,9 @@ typography:
     letterSpacing: "0em"
   body:
     fontFamily: "Archivo, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
-    fontSize: "0.95rem"
+    fontSize: "1rem"
     fontWeight: 400
-    lineHeight: 1.7
+    lineHeight: 1.6
     letterSpacing: "0em"
   label:
     fontFamily: "Archivo, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
@@ -132,7 +132,7 @@ Paleta de papel claro y tinta verdosa, con un acento de taller confiable. El ver
 ### Neutral
 - **Tinta de Taller** (`#17312f` / `--text-primary`): texto principal y encabezados.
 - **Tinta Suave** (`#4d6462` / `--text-secondary`): texto de apoyo y descripciones.
-- **Tinta Apagada** (`#6b807e` / `--text-muted`): metadatos, placeholders y texto terciario.
+- **Tinta Apagada** (`#5c706e` / `--text-muted`): metadatos, placeholders y texto terciario. Contraste verificado ≥4.6:1 sobre blanco, papel y papel cálido.
 - **Papel de Mostrador** (`#f7faf9` / `--bg-primary`): fondo base de la app.
 - **Papel Cálido** (`#edf3f2` / `--bg-secondary`): secciones alternas y rellenos suaves.
 - **Superficie** (`#ffffff` / `--bg-card`): tarjetas, formularios y menús.
@@ -151,7 +151,7 @@ Paleta de papel claro y tinta verdosa, con un acento de taller confiable. El ver
 - **Display** (800, 3rem / 48px, line-height 1.15, tracking -0.03em): titular hero. Uso exclusivo para la promesa principal de una página de entrada.
 - **Headline** (700, 2rem / 32px, line-height 1.2, tracking -0.02em): títulos de sección y páginas (`.section-title`, encabezados de página).
 - **Title** (700, ~1.05–1.2rem, line-height 1.35): nombres de tarjetas, bloques y subtítulos internos. Debe leerse rápido al escanear.
-- **Body** (400–500, 0.92–1rem, line-height 1.7): descripciones, texto explicativo y contenido de soporte. El largo de línea cómodo y el interlineado amplio son obligatorios.
+- **Body** (400–500, 0.92–1rem, line-height 1.6 en la base y 1.7 en notas de apoyo `.texto-suave`): descripciones, texto explicativo y contenido de soporte. El largo de línea cómodo y el interlineado amplio son obligatorios.
 - **Label** (600–700, 0.75–0.9rem, tracking 0.02–0.06em cuando es mayúscula): botones, badges, etiquetas de formulario y metadatos de acción. Las etiquetas en mayúscula se reservan para micro-contexto (eyebrow/badges), no para párrafos.
 
 ## Layout
@@ -188,11 +188,14 @@ Sólidos, legibles, sin gradiente. Radio `8px`, padding `12px 28px` (sm: `8px 18
 - **Primary:** fondo Taller Teal (`#0f766e`), texto blanco. Hover: `#115e59`, leve elevación y sombra `glow`. Es la única acción dominante por bloque.
 - **Secondary:** fondo transparente, texto Tinta de Taller, borde `1.5px` Línea Fuerte. Hover: borde/texto Taller Teal.
 - **Outline:** transparente con borde/texto Taller Teal; hover invierte a fondo Taller Teal con texto blanco.
-- **Disabled:** opacidad `0.55`, sin elevación ni sombra.
+- **Disabled:** opacidad `0.55` en controles realmente deshabilitados (paginación); para acciones que permanecen en el orden de tabulación se usa `aria-disabled="true"` con fondo Papel Cálido, borde Línea y texto Tinta Suave (sin perder foco).
 - **Focus visible:** anillo `2px` Taller Teal con offset `2px` (global `:focus-visible`).
 
 ### Chips / Badges
 Píldoras pequeñas neutras (Papel Cálido/Superficie, borde Línea, Tinta Suave) para categoría/estado informativo. El acento Taller Teal se reserva a acciones, filtros activos removibles y foco; nunca como relleno de datos. Badges de valor usan Ámbar de Oficio con texto blanco. Texto corto, peso 600–700.
+
+### Filtros de catálogo (borrador vs aplicado)
+Los controles del panel (`Qué necesitas`, `Categoría`, `Comuna`) editan un borrador que solo se aplica al pulsar **Buscar** (o con Enter dentro del `<form role="search">`). **Buscar** queda siempre enfocable y usa `aria-disabled="true"` cuando no hay cambios pendientes. Los chips de **Filtros activos** reflejan solo lo aplicado en la URL y se quitan al instante: quitar un chip, limpiar o paginar navega y refiltra de inmediato. La URL es la fuente de verdad para deep links y atrás/adelante. Es una asimetría deliberada: editar toma dos pasos, deshacer toma uno. Quitar un chip descarta solo el borrador de esa dimensión; los borradores de las otras dimensiones se conservan y el aviso de cambios pendientes sigue visible.
 
 ### Cards (Servicio / Categoría / Perfil)
 Superficie blanca, borde `1px` Línea, radio `12px`, sombra mínima en reposo. El contenido se ordena: imagen/ícono → categoría → título → descripción/meta → pie con precio/acción. El precio se muestra en Tinta de Taller (dato, no acción); el acento Taller Teal queda para el hover de la tarjeta, el foco y la acción primaria. Hover: borde Taller Teal, elevación `-4px`, sombra `md`. La imagen superior (cuando existe) usa relación fija y `object-fit: cover`; sin imagen, placeholder neutro verdoso con ícono.

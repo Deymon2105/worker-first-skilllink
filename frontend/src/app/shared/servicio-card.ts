@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ServicioResumen } from '../core/models';
 import { IconoCategoria } from './icono-categoria';
@@ -54,11 +54,24 @@ import { PrecioRangoPipe } from './precio-rango.pipe';
                 {{ comuna.nombre }}
               </span>
             }
+            @if (mostrarTodas()) {
+              @for (comuna of comunasRestantesLista(); track comuna.id) {
+                <span class="cobertura-chip">{{ comuna.nombre }}</span>
+              }
+            }
             @if (comunasRestantes() > 0) {
-              <span class="cobertura-chip cobertura-chip-mas" [attr.title]="comunasTodasTexto()" aria-hidden="true">
-                +{{ comunasRestantes() }}
-              </span>
-              <span class="sr-only">y {{ comunasRestantes() }} comunas más: {{ comunasRestantesTexto() }}</span>
+              <button
+                type="button"
+                class="cobertura-chip cobertura-chip-mas"
+                [attr.title]="comunasTodasTexto()"
+                [attr.aria-expanded]="mostrarTodas()"
+                [attr.aria-label]="mostrarTodas()
+                  ? 'Mostrar menos comunas'
+                  : 'Mostrar ' + comunasRestantes() + (comunasRestantes() === 1 ? ' comuna más' : ' comunas más')"
+                (click)="mostrarTodas.set(!mostrarTodas())"
+              >
+                {{ mostrarTodas() ? 'menos' : '+' + comunasRestantes() }}
+              </button>
             }
           } @else {
             <span class="cobertura-vacia">Cobertura no especificada</span>
@@ -105,12 +118,11 @@ export class ServicioCard {
     this.comunasOrdenadas().map((c) => c.nombre).join(', '),
   );
 
-  readonly comunasRestantesTexto = computed(() =>
-    this.comunasOrdenadas()
-      .slice(this.comunasVisibles().length)
-      .map((c) => c.nombre)
-      .join(', '),
+  readonly comunasRestantesLista = computed(() =>
+    this.comunasOrdenadas().slice(this.comunasVisibles().length),
   );
+
+  readonly mostrarTodas = signal(false);
 
   readonly etiquetaPrecio = computed(() => {
     const s = this.servicio();
