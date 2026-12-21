@@ -31,7 +31,7 @@ La **identidad es neutra** y las capacidades se activan por separado. Una person
 | Visitante (no autenticado) | Ver landing, catálogo, buscar/filtrar, ver perfiles públicos resumidos | Sin datos de contacto, sin publicar, sin solicitar |
 | Usuario (autenticado) | Todo lo del visitante + solicitar contacto + ver sus solicitudes enviadas | No puede publicar servicios si no creó su perfil |
 | Trabajador (usuario con perfil) | Crear/editar/pausar sus servicios, gestionar perfil, cobertura y certificaciones, aceptar/rechazar solicitudes | Solo sobre sus propios recursos; no altera catálogos maestros |
-| Admin (reservado, fuera del MVP) | Moderar, validar certificaciones, administrar catálogos | Sujeto a auditoría |
+| Admin (MVP) | Gestión de usuarios, moderación de servicios, validación de certificaciones, CRUD de catálogos, dashboard/métricas | Acceso bajo rol `ADMIN`; acciones destructivas auditadas |
 
 Reglas:
 
@@ -57,8 +57,9 @@ Reglas:
 - Reseñas y calificaciones.
 - Membresía Premium real (se podrá agregar después como entidad propia).
 - Notificaciones (email/push).
-- Panel de administración y CRUD de catálogos.
 - **Subida de imágenes** (los servicios admiten `imagen_url`, pero no habrá upload en el MVP; se usa placeholder).
+
+**Incluye (admin MVP):** panel `/panel/admin/*` (solo `ADMIN`) para gestión de usuarios (activar/desactivar, cambio de rol), moderación de servicios, validación de certificaciones, CRUD de catálogos y métricas básicas. Acciones destructivas con audit log.
 
 ## 5. Stack y decisiones
 
@@ -198,7 +199,7 @@ src/app/
 
 - Contraseñas con **BCrypt**. Nunca loguear credenciales ni tokens.
 - **Access token en memoria**; **refresh token en cookie `HttpOnly; Secure; SameSite=Strict`**, hasheado (SHA-256) en `refresh_tokens`. Rotación: al refrescar se revoca el anterior; reutilización de uno revocado invalida la cadena.
-- Autorización por **dueño** en `PUT`/`DELETE`/`PATCH`; rol `ADMIN` reservado.
+- Autorización por **dueño** en `PUT`/`DELETE`/`PATCH`. Rutas `/api/v1/admin/**` exigen rol `ADMIN`. Nota: el rol viaja en el JWT (15 min); un cambio de rol se refleja al refrescar el token.
 - **Gate de contacto:** email/teléfono solo se devuelven cuando existe una solicitud `ACEPTADA` entre solicitante y trabajador. Nunca en endpoints públicos.
 - Validación con Bean Validation; errores con `ProblemDetail`.
 - Secretos en `.env` (`JWT_SECRET`, credenciales DB). No commitear `.env`.

@@ -49,7 +49,7 @@ public class PerfilServiceImpl implements PerfilService {
     @Override
     @Transactional(readOnly = true)
     public PerfilPublicoDto obtenerMio(Long personaId) {
-        return Mappers.perfil(perfilPorPersona(personaId));
+        return Mappers.perfil(perfilPorPersona(personaId), true);
     }
 
     @Override
@@ -71,7 +71,7 @@ public class PerfilServiceImpl implements PerfilService {
                 request.resumenCv(), request.comunasIds(), request.certificaciones());
 
         perfilRepository.save(perfil);
-        return Mappers.perfil(perfil);
+        return Mappers.perfil(perfil, true);
     }
 
     @Override
@@ -89,7 +89,7 @@ public class PerfilServiceImpl implements PerfilService {
         aplicar(perfil, username, request.descripcion(), request.experienciaAnios(),
                 request.resumenCv(), request.comunasIds(), request.certificaciones());
 
-        return Mappers.perfil(perfil);
+        return Mappers.perfil(perfil, true);
     }
 
     private void aplicar(

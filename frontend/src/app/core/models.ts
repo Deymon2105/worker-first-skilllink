@@ -62,6 +62,7 @@ export interface Certificacion {
   entidadEmisora: string;
   fechaEmision: string;
   urlVerificacion: string | null;
+  estado?: 'PENDIENTE' | 'APROBADA' | 'RECHAZADA';
 }
 
 export interface PerfilPublico {
@@ -116,6 +117,27 @@ export interface PageResponse<T> {
   size: number;
   totalElements: number;
   totalPages: number;
+}
+
+export interface AdminUsuario {
+  id: number; nombres: string; apellidoPaterno: string; apellidoMaterno: string | null;
+  email: string; rol: Rol; activo: boolean; tienePerfil: boolean;
+}
+export interface AdminServicio {
+  id: number; titulo: string; categoria: string; trabajador: string; username: string;
+  precioMin: number; precioMax: number; moneda: string; activo: boolean; eliminado: boolean;
+}
+export interface AdminCertificacion {
+  id: number; perfilId: number; username: string; nombre: string; entidadEmisora: string;
+  fechaEmision: string; urlVerificacion: string | null; estado: 'PENDIENTE'|'APROBADA'|'RECHAZADA';
+}
+export interface AdminMetricas {
+  usuarios: number; perfiles: number; servicios: number; solicitudes: number; certificacionesPendientes: number;
+}
+
+export interface AdminAudit {
+  id: number; actorId: number; actorEmail: string; accion: string; entidad: string;
+  entidadId: number | null; detalle: string | null; createdAt: string;
 }
 
 export interface Contacto {

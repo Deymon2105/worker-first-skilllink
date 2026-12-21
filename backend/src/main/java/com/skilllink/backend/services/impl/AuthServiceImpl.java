@@ -1,10 +1,12 @@
 package com.skilllink.backend.services.impl;
 
 import com.skilllink.backend.auth.JwtService;
+import com.skilllink.backend.auth.LoginRateLimiter;
 import com.skilllink.backend.auth.RefreshTokenService;
 import com.skilllink.backend.exceptions.ConflictoException;
 import com.skilllink.backend.exceptions.CredencialesInvalidasException;
 import com.skilllink.backend.exceptions.RecursoNoEncontradoException;
+import com.skilllink.backend.exceptions.TooManyRequestsException;
 import com.skilllink.backend.models.dto.AuthResponse;
 import com.skilllink.backend.models.dto.AuthResult;
 import com.skilllink.backend.models.dto.UsuarioDto;
@@ -16,11 +18,14 @@ import com.skilllink.backend.models.requests.RegistroRequest;
 import com.skilllink.backend.repositories.PerfilRepository;
 import com.skilllink.backend.repositories.PersonaRepository;
 import com.skilllink.backend.services.AuthService;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 @Service
 @RequiredArgsConstructor
@@ -31,6 +36,7 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
+    private final LoginRateLimiter loginRateLimiter;
 
     @Override
     @Transactional
@@ -58,14 +64,40 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public AuthResult login(LoginRequest request) {
         String email = request.email().trim().toLowerCase();
+        String ip = ipActual();
+        try {
+            loginRateLimiter.verificar(email, ip);
+        } catch (LoginRateLimiter.LoginRateLimitException ex) {
+            throw new TooManyRequestsException(ex.getMessage());
+        }
+
         Persona persona = personaRepository.findByEmailIgnoreCase(email)
-                .orElseThrow(() -> new CredencialesInvalidasException("Email o contrase\u00f1a incorrectos"));
+                .orElseThrow(() -> {
+                    loginRateLimiter.registrarFallo(email);
+                    return new CredencialesInvalidasException("Email o contrase\u00f1a incorrectos");
+                });
 
         if (!persona.isActivo() || !passwordEncoder.matches(request.password(), persona.getPasswordHash())) {
+            loginRateLimiter.registrarFallo(email);
             throw new CredencialesInvalidasException("Email o contrase\u00f1a incorrectos");
         }
 
+        loginRateLimiter.registrarExito(email);
         return nuevoAcceso(persona);
+    }
+
+    private static String ipActual() {
+        ServletRequestAttributes attrs =
+                (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        if (attrs == null) {
+            return "desconocida";
+        }
+        HttpServletRequest request = attrs.getRequest();
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            return forwarded.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
     }
 
     @Override

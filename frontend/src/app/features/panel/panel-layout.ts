@@ -28,6 +28,9 @@ import { AuthService } from '../../core/auth/auth.service';
           <a routerLink="/panel/perfil" routerLinkActive="activo">
             {{ auth.tienePerfil() ? 'Mi perfil' : 'Crear perfil' }}
           </a>
+          @if (auth.esAdmin()) {
+            <a routerLink="/panel/admin" routerLinkActive="activo">Admin</a>
+          }
         </nav>
 
         <router-outlet />

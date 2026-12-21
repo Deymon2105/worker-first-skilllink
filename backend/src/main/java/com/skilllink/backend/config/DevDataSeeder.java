@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
+import org.springframework.core.annotation.Order;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -33,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
  * El cat\u00e1logo (categor\u00edas/comunas) viene de Flyway; esto solo crea cuentas y servicios.
  */
 @Component
+@Order(2)
 @Profile("!prod")
 @RequiredArgsConstructor
 public class DevDataSeeder implements ApplicationRunner {
@@ -50,10 +52,16 @@ public class DevDataSeeder implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        if (personaRepository.count() > 0) {
+        // AdminBootstrap (@Profile("!prod")) crea/asegura la cuenta admin antes que este runner.
+        // Si ya hay datos (incluido el admin), no sembramos nada.
+        if (personaRepository.count() > 1) {
             return;
         }
-        log.info("Sembrando datos demo de desarrollo (contrase\u00f1a para todos: {})", PASSWORD);
+        sembrarDemo();
+    }
+
+    private void sembrarDemo() {
+        log.info("Sembrando datos demo de desarrollo (contrase\u00f1a demo: {})", PASSWORD);
 
         Map<String, Comuna> comunas = comunaRepository.findAll().stream()
                 .collect(Collectors.toMap(Comuna::getNombre, Function.identity()));

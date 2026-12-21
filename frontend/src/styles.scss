@@ -2970,6 +2970,17 @@ select.form-control option {
   font-size: 0.88rem;
 }
 
+.cert-estado {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.cert-estado-aprobada { background: #dcfce7; color: #166534; }
+.cert-estado-rechazada { background: #fee2e2; color: #991b1b; }
+.cert-estado-pendiente { background: #fef3c7; color: #92400e; }
+
 .input-con-prefijo-largo {
   padding-left: 148px !important;
 }

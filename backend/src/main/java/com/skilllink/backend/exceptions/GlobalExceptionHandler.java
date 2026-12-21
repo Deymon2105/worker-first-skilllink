@@ -46,6 +46,11 @@ public class GlobalExceptionHandler {
         return problem(HttpStatus.UNAUTHORIZED, "No autorizado", ex.getMessage());
     }
 
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ResponseEntity<ProblemDetail> demasiadasSolicitudes(TooManyRequestsException ex) {
+        return problem(HttpStatus.TOO_MANY_REQUESTS, "Demasiadas solicitudes", ex.getMessage());
+    }
+
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ProblemDetail> accesoDenegado(AccessDeniedException ex) {
         return problem(HttpStatus.FORBIDDEN, "Acceso denegado", "No ten\u00e9s permiso para esta operaci\u00f3n");

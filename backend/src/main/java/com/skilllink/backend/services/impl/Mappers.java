@@ -39,10 +39,21 @@ final class Mappers {
     static CertificacionDto certificacion(Certificacion c) {
         return new CertificacionDto(
                 c.getId(), c.getNombre(), c.getEntidadEmisora(),
-                c.getFechaEmision(), c.getUrlVerificacion());
+                c.getFechaEmision(), c.getUrlVerificacion(),
+                c.getEstado() != null ? c.getEstado().name() : "PENDIENTE");
     }
 
     static PerfilPublicoDto perfil(Perfil p) {
+        return perfil(p, false);
+    }
+
+    /** @param incluirTodasCertificaciones true para el dueño (ve estado); false para público (solo aprobadas). */
+    static PerfilPublicoDto perfil(Perfil p, boolean incluirTodasCertificaciones) {
+        var certs = p.getCertificaciones().stream()
+                .filter(c -> incluirTodasCertificaciones
+                        || c.getEstado() == com.skilllink.backend.models.entities.EstadoCertificacion.APROBADA)
+                .map(Mappers::certificacion)
+                .toList();
         return new PerfilPublicoDto(
                 p.getId(),
                 p.getUsername(),
@@ -52,7 +63,7 @@ final class Mappers {
                 p.getExperienciaAnios(),
                 p.getResumenCv(),
                 comunas(p.getComunas()),
-                p.getCertificaciones().stream().map(Mappers::certificacion).toList());
+                certs);
     }
 
     static ServicioResumenDto servicioResumen(Servicio s) {

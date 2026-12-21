@@ -7,5 +7,6 @@ public record CertificacionDto(
         String nombre,
         String entidadEmisora,
         LocalDate fechaEmision,
-        String urlVerificacion) {
+        String urlVerificacion,
+        String estado) {
 }

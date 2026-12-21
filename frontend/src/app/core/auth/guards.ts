@@ -31,3 +31,11 @@ export const invitadoGuard: CanActivateFn = () => {
   const router = inject(Router);
   return auth.autenticado() ? router.createUrlTree(['/panel']) : true;
 };
+
+/** Solo ADMIN. */
+export const adminGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  if (!auth.autenticado()) return router.createUrlTree(['/login']);
+  return auth.esAdmin() ? true : router.createUrlTree(['/panel']);
+};

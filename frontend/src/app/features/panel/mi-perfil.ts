@@ -125,6 +125,11 @@ import { ToastService } from '../../core/toast.service';
                 <div class="cert-form" [formGroupName]="i">
                   <div class="cert-form-cabecera">
                     <strong>Certificación {{ i + 1 }}</strong>
+                    @if (estadosCertificaciones()[i]; as estado) {
+                      <span class="cert-estado cert-estado-{{ estado.toLowerCase() }}">
+                        {{ estado === 'APROBADA' ? 'Validada' : estado === 'RECHAZADA' ? 'Rechazada' : 'Pendiente de validación' }}
+                      </span>
+                    }
                     <button type="button" class="btn btn-sm btn-outline-danger" (click)="quitarCertificacion(i)">
                       Quitar
                     </button>
@@ -251,6 +256,7 @@ export class MiPerfilPage implements OnInit {
     perfil.certificaciones.forEach((certificacion) =>
       this.certificaciones.push(this.nuevaCertificacion(certificacion)),
     );
+    this.estadosCertificaciones.set(perfil.certificaciones.map((c) => c.estado));
     this.usernamePublico.set(perfil.username);
   }
 
@@ -281,12 +287,16 @@ export class MiPerfilPage implements OnInit {
     }
   }
 
+  readonly estadosCertificaciones = signal<(string | undefined)[]>([]);
+
   agregarCertificacion(): void {
     this.certificaciones.push(this.nuevaCertificacion());
+    this.estadosCertificaciones.update((estados) => [...estados, undefined]);
   }
 
   quitarCertificacion(indice: number): void {
     this.certificaciones.removeAt(indice);
+    this.estadosCertificaciones.update((estados) => estados.filter((_, i) => i !== indice));
   }
 
   guardar(): void {

@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, invitadoGuard, trabajadorGuard } from './core/auth/guards';
+import { adminGuard, authGuard, invitadoGuard, trabajadorGuard } from './core/auth/guards';
 
 export const routes: Routes = [
   {
@@ -82,6 +82,13 @@ export const routes: Routes = [
         title: 'Mi perfil — SkillLink',
         loadComponent: () =>
           import('./features/panel/mi-perfil').then((m) => m.MiPerfilPage),
+      },
+      {
+        path: 'admin',
+        title: 'Admin — SkillLink',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./features/panel/admin/admin-page').then((m) => m.AdminPage),
       },
     ],
   },

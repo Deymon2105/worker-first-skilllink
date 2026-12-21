@@ -41,8 +41,8 @@ Capacidades confirmadas del MVP:
 
 Restricciones y decisiones duraderas:
 
-- No incluye (MVP): pagos/pasarela/contratación formal, mensajería/chat, reseñas/calificaciones, membresía premium real, notificaciones email/push, panel admin/CRUD de catálogos, subida de imágenes (solo URL externa).
-- Autorización por dueño del recurso (`perfil.persona_id` == identidad JWT); rol `ADMIN` reservado, fuera del MVP.
+- No incluye (MVP): pagos/pasarela/contratación formal, mensajería/chat, reseñas/calificaciones, membresía premium real, notificaciones email/push, subida de imágenes (solo URL externa).
+- Autorización por dueño del recurso (`perfil.persona_id` == identidad JWT). Panel admin (`/api/v1/admin/**`, rol `ADMIN`): gestión de usuarios, moderación de servicios, validación de certificaciones, CRUD de catálogos y métricas; acciones destructivas auditadas.
 - Datos reales desde API (sin mocks). Esquema de BD versionado con Flyway; entidades JPA no se exponen en la API.
 - Idioma/mercado: español, Chile. Moneda manejada en modelo (`CLP` por defecto).
 - Decisión abierta: estrategia de crecimiento/adopción post-validación (piloto local vs. expansión) no definida.
