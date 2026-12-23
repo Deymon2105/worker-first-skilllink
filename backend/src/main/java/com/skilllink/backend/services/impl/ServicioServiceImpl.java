@@ -30,6 +30,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class ServicioServiceImpl implements ServicioService {
 
     private static final int MAX_SIZE = 48;
+    private static final int MAX_TEXTO_BUSQUEDA = 100;
+    private static final int MAX_LARGO_SLUG = 50;
 
     private final ServicioRepository servicioRepository;
     private final PerfilRepository perfilRepository;
@@ -41,7 +43,7 @@ public class ServicioServiceImpl implements ServicioService {
             String categoria, Long comunaId, String q, int page, int size) {
 
         Long categoriaId = resolverCategoriaId(categoria);
-        String texto = (q == null || q.isBlank()) ? null : q.trim();
+        String texto = (q == null || q.isBlank()) ? null : limitar(q.trim(), MAX_TEXTO_BUSQUEDA);
 
         int pagina = Math.max(page, 0);
         int tamano = Math.min(Math.max(size, 1), MAX_SIZE);
@@ -147,10 +149,10 @@ public class ServicioServiceImpl implements ServicioService {
         }
 
         if (texto != null) {
-            String patron = "%" + texto.toLowerCase() + "%";
+            String patron = "%" + escaparLike(texto.toLowerCase()) + "%";
             spec = spec.and((root, query, cb) -> cb.or(
-                    cb.like(cb.lower(root.get("titulo")), patron),
-                    cb.like(cb.lower(root.get("descripcion")), patron)));
+                    cb.like(cb.lower(root.get("titulo")), patron, '\\'),
+                    cb.like(cb.lower(root.get("descripcion")), patron, '\\')));
         }
 
         return spec;
@@ -177,13 +179,26 @@ public class ServicioServiceImpl implements ServicioService {
             return null;
         }
         String valor = categoria.trim();
-        if (valor.matches("\\d+")) {
+        if (valor.matches("\\d{1,18}")) {
             return Long.valueOf(valor);
+        }
+        if (valor.length() > MAX_LARGO_SLUG) {
+            throw new RecursoNoEncontradoException("Categor\u00eda no encontrada");
         }
         return categoriaRepository.findBySlugIgnoreCase(valor)
                 .map(Categoria::getId)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "Categor\u00eda no encontrada: " + valor));
+    }
+
+    private static String limitar(String valor, int max) {
+        return valor.length() <= max ? valor : valor.substring(0, max);
+    }
+
+    private static String escaparLike(String valor) {
+        return valor.replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
     }
 
     private static void validarPrecios(BigDecimal min, BigDecimal max) {

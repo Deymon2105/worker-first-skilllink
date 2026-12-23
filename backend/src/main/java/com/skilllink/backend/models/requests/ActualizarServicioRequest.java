@@ -1,5 +1,6 @@
 package com.skilllink.backend.models.requests;
 
+import com.skilllink.backend.validation.UrlHttp;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -12,6 +13,6 @@ public record ActualizarServicioRequest(
         @NotBlank @Size(max = 2000) String descripcion,
         @NotNull @DecimalMin(value = "0") BigDecimal precioMin,
         @NotNull @DecimalMin(value = "0") BigDecimal precioMax,
-        @Size(max = 500) String imagenUrl,
+        @Size(max = 500) @UrlHttp String imagenUrl,
         Boolean activo) {
 }

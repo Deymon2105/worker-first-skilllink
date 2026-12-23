@@ -1,6 +1,7 @@
 package com.skilllink.backend.models.requests;
 
-import jakarta.validation.constraints.NotBlank;
+import com.skilllink.backend.models.entities.EstadoCertificacion;
+import jakarta.validation.constraints.NotNull;
 
-public record ActualizarCertificacionEstadoRequest(@NotBlank String estado) {
+public record ActualizarCertificacionEstadoRequest(@NotNull EstadoCertificacion estado) {
 }

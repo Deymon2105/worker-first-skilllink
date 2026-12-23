@@ -33,3 +33,6 @@ app:
     cookie-secure: ${JWT_COOKIE_SECURE:false}
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
+  security:
+    # Solo true si hay un proxy confiable (ej. nginx) que sobrescribe X-Forwarded-For.
+    trust-forwarded-headers: ${TRUST_FORWARDED_HEADERS:false}

@@ -12,7 +12,7 @@ Contexto de mercado: altas tasas de desocupación e informalidad, dificultad de 
 
 A diferencia de un portal de empleo tradicional, SkillLink prioriza la **oferta del trabajador**: un perfil con descripción, CV resumido, certificaciones declaradas, cobertura geográfica por comunas y servicios con tarifas estimadas. Los clientes buscan, filtran por categoría y ubicación, y solicitan contacto.
 
-> La "reputación" (reseñas/calificaciones) se menciona como visión del producto, pero **no forma parte del MVP** (ver §4).
+> La "reputación" (reseñas/calificaciones) se menciona como visión del producto, pero **no forma parte de la web** (ver §4).
 
 ## 2. Objetivo de esta etapa
 
@@ -39,7 +39,7 @@ Reglas:
 - Una persona puede ser trabajador y cliente **a la vez**: el perfil no lo impide.
 - El acceso a un recurso propio se valida por **dueño** (`perfil.persona_id == identidad del JWT`), no por rol.
 
-## 4. Alcance del MVP
+## 4. Alcance del proyecto
 
 **Incluye:**
 
@@ -57,9 +57,9 @@ Reglas:
 - Reseñas y calificaciones.
 - Membresía Premium real (se podrá agregar después como entidad propia).
 - Notificaciones (email/push).
-- **Subida de imágenes** (los servicios admiten `imagen_url`, pero no habrá upload en el MVP; se usa placeholder).
+- **Subida de imágenes** (los servicios admiten `imagen_url`, pero no habrá upload por el momento; se usa placeholder).
 
-**Incluye (admin MVP):** panel `/panel/admin/*` (solo `ADMIN`) para gestión de usuarios (activar/desactivar, cambio de rol), moderación de servicios, validación de certificaciones, CRUD de catálogos y métricas básicas. Acciones destructivas con audit log.
+**Incluye (admin) :** panel `/panel/admin/*` (solo `ADMIN`) para gestión de usuarios (activar/desactivar, cambio de rol), moderación de servicios, validación de certificaciones, CRUD de catálogos y métricas básicas. Acciones destructivas con audit log.
 
 ## 5. Stack y decisiones
 
@@ -204,7 +204,7 @@ src/app/
 - Validación con Bean Validation; errores con `ProblemDetail`.
 - Secretos en `.env` (`JWT_SECRET`, credenciales DB). No commitear `.env`.
 - CORS restringido al origen del frontend (`CORS_ORIGINS`).
-- Minimización de datos: no se pide fecha de nacimiento en el MVP.
+- Minimización de datos: no se pide fecha de nacimiento por el momento.
 - Iconos por `slug` mapeados en el frontend; no inyectar HTML/SVG de la DB.
 
 ## 10. Convenciones
@@ -237,7 +237,7 @@ Pendiente / deuda conocida:
 
 - Tests unitarios de componentes y servicios; no hay suite aún.
 - La subida de imágenes no existe: solo `imagen_url` externa.
-- `confirm()` nativo para dar de baja un servicio (aceptable en MVP, reemplazable por un diálogo propio).
+- `confirm()` nativo para dar de baja un servicio (aceptable de primeras por el momento, reemplazable por un diálogo propio).
 - Sin CSP explícita; recomendable al endurecer XSS.
 - La cookie de refresh depende de `cookie-secure`; en producción debe ser `true` y HTTPS.
 

@@ -98,9 +98,9 @@ components:
     padding: "4px 10px"
 ---
 
-# Design System: SkillLink
+# Sistema de diseño: SkillLink
 
-## Overview
+## Descripción general
 **Creative North Star: "El Taller de Barrio"**
 
 SkillLink se ve como un taller de confianza en una calle conocida: ordenado, cercano y honesto. No es una plataforma financiera fría ni un marketplace ruidoso; es el lugar donde una persona muestra su oficio con orgullo y otra persona encuentra ayuda sin desconfiar. La interfaz privilegia la claridad sobre el lucimiento: superficies limpias, jerarquía directa y detalles que hacen sentir que hay una persona real detrás de cada servicio.
@@ -115,18 +115,18 @@ Se rechaza explícitamente lo siguiente: gradientes decorativos agresivos o est�
 - **Superficies útiles:** tarjetas y paneles blancos sobre papel verdoso suave, con bordes visibles y sombras discretas.
 - **Sin humo:** sin métricas inventadas, sin adornos que no ayuden a comparar o contactar.
 
-## Colors
+## Colores
 Paleta de papel claro y tinta verdosa, con un acento de taller confiable. El verde no es "tech"; es oficio cuidado.
 
-### Primary
+### Primario
 - **Taller Teal** (`#0f766e` / `--accent`): acción principal, enlaces activos, íconos destacados y foco. El color de la puerta abierta.
 - **Taller Teal Profundo** (`#115e59` / `--accent-hover`): estado hover/activo de acciones primarias; también usado en textos de estado exitoso.
 - **Lavado de Taller** (`#e6f4f2` / `--accent-light`): fondos suaves para íconos, badges de categoría y halos de foco.
 
-### Secondary
+### Secundario
 - **Ámbar de Oficio** (`#d97706` / `--premium-badge`, `--star`): señal puntual de valor/calificación. Uso acotado; no compite con la acción principal.
 
-### Tertiary
+### Terciario
 - **Rojo Señal** (`#dc2626` / `--danger`): errores y acciones destructivas (eliminar). Reservado para riesgo real.
 
 ### Neutral
@@ -140,14 +140,14 @@ Paleta de papel claro y tinta verdosa, con un acento de taller confiable. El ver
 - **Línea** (`#d7e5e2` / `--border`): bordes y divisores por defecto.
 - **Línea Fuerte** (`#c5d8d4` / `--border-light`): bordes de controles y énfasis leve.
 
-### Named Rules
+### Reglas con nombre
 **The One Accent Rule.** Taller Teal es la única voz de acción. Ámbar de Oficio solo marca valor/calificación puntual y Rojo Señal solo marca error o peligro; nunca se usan como rellenos decorativos de sección.
 **The Paper, Not White Rule.** El fondo base es Papel de Mostrador (`#f7faf9`), no blanco puro. El blanco queda reservado a Superficie (`#ffffff`) para que las tarjetas se lean como objetos apoyados sobre el mostrador.
 
-## Typography
+## Tipografía
 **Display / Body / UI Font:** Archivo (`Archivo`, con fallback de sistema `-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`), cargada en pesos 400–800. Archivo aporta una grotesca robusta de raíz de señalética, buena legibilidad en UI densa y carácter de oficio sin volverse decorativa; se usa con sobriedad, no como gesto tipográfico protagonista.
 
-### Hierarchy
+### Jerarquía
 - **Display** (800, 3rem / 48px, line-height 1.15, tracking -0.03em): titular hero. Uso exclusivo para la promesa principal de una página de entrada.
 - **Headline** (700, 2rem / 32px, line-height 1.2, tracking -0.02em): títulos de sección y páginas (`.section-title`, encabezados de página).
 - **Title** (700, ~1.05–1.2rem, line-height 1.35): nombres de tarjetas, bloques y subtítulos internos. Debe leerse rápido al escanear.
@@ -161,7 +161,7 @@ La grilla principal es de 3 columnas para catálogos y tarjetas (`.services-grid
 
 El espaciado es pragmático (base 4/8px observada: 8, 10, 12, 14, 16, 20, 24, 32, 40, 48). No hay sistema de grid rígido visible: la consistencia viene del contenedor, los gaps de grilla (20–32px) y el padding de tarjeta (20–32px).
 
-## Elevation & Depth
+## Altura y profundidad
 Filosofía **suave y funcional**: la interfaz es casi plana; la profundidad solo aclara jerarquía.
 
 - **Bordes primero:** la separación por defecto es `1px` sólido (`--border` / `--border-light`) sobre superficie blanca.
@@ -176,14 +176,14 @@ Filosofía **suave y funcional**: la interfaz es casi plana; la profundidad solo
 
 **The Border Before Shadow Rule.** Una tarjeta o panel se define primero por su borde y su superficie; la sombra solo aparece para indicar interacción o flotación (hover, dropdown), no como decoración permanente pesada.
 
-## Shapes
+## Formas
 Radios moderados y consistentes: `8px` (`--radius-sm`) para botones, inputs, íconos y chips pequeños; `12px` (`--radius-md`) para tarjetas y paneles; `16px` (`--radius-lg`) para contenedores grandes (formularios/auth); `20px` (`--radius-xl`) reservado. Avatares usan círculo completo (`50%`) o radio medio según contexto.
 
 Las formas son rectangulares y estables; no hay blobs, recortes diagonales ni máscaras expresivas. Los indicadores de estado usan píldora/redondeo completo (`999px`/`20px`) para sentirse compactos y legibles.
 
-## Components
+## Componentes
 
-### Buttons
+### Botones
 Sólidos, legibles, sin gradiente. Radio `8px`, padding `12px 28px` (sm: `8px 18px`, lg: `14px 36px`), peso 600.
 - **Primary:** fondo Taller Teal (`#0f766e`), texto blanco. Hover: `#115e59`, leve elevación y sombra `glow`. Es la única acción dominante por bloque.
 - **Secondary:** fondo transparente, texto Tinta de Taller, borde `1.5px` Línea Fuerte. Hover: borde/texto Taller Teal.
@@ -191,11 +191,11 @@ Sólidos, legibles, sin gradiente. Radio `8px`, padding `12px 28px` (sm: `8px 18
 - **Disabled:** opacidad `0.55` en controles realmente deshabilitados (paginación); para acciones que permanecen en el orden de tabulación se usa `aria-disabled="true"` con fondo Papel Cálido, borde Línea y texto Tinta Suave (sin perder foco).
 - **Focus visible:** anillo `2px` Taller Teal con offset `2px` (global `:focus-visible`).
 
-### Chips / Badges
+### Fichas / Insignias
 Píldoras pequeñas neutras (Papel Cálido/Superficie, borde Línea, Tinta Suave) para categoría/estado informativo. El acento Taller Teal se reserva a acciones, filtros activos removibles y foco; nunca como relleno de datos. Badges de valor usan Ámbar de Oficio con texto blanco. Texto corto, peso 600–700.
 
 ### Filtros de catálogo (borrador vs aplicado)
-Los controles del panel (`Qué necesitas`, `Categoría`, `Comuna`) editan un borrador que solo se aplica al pulsar **Buscar** (o con Enter dentro del `<form role="search">`). Mientras hay cambios pendientes, junto a las acciones aparece `Cambios sin aplicar` y el toggle de filtros muestra un punto; **Buscar** queda activo. Sin cambios pendientes, el botón usa `aria-disabled="true"` pero permanece enfocable y activarlo no es mudo: avisa que los filtros ya están aplicados o, si hubo un fallo, reintenta la búsqueda. Los chips de **Filtros activos** reflejan solo lo aplicado en la URL y se quitan al instante: quitar un chip, limpiar o paginar navega y refiltra de inmediato. La URL es la fuente de verdad para deep links y atrás/adelante; `q`, `categoria`, `comuna` y `page` se normalizan/validan contra los maestros antes de pedir y una página fuera de rango ofrece volver a la página 1. Quitar un chip descarta solo el borrador de esa dimensión; los borradores de las otras dimensiones se conservan. Al quitar todos los filtros aplicados aparece una línea compacta con **Deshacer** durante 10 s; cualquier otra acción (Buscar, quitar un chip, paginar o reintentar) la cancela. En móvil, cuando el panel sale de pantalla, queda una barra sticky con el toggle y **Buscar**; el toggle devuelve el scroll al panel y abre los selects. Se mantiene el `<select>` nativo etiquetado: no se sustituye por typeahead. La cobertura regional sigue diciendo “Gran Santiago” porque esa es la data sembrada; derivarla del backend requiere un contrato nuevo y queda fuera del MVP.
+Los controles del panel (`Qué necesitas`, `Categoría`, `Comuna`) editan un borrador que solo se aplica al pulsar **Buscar** (o con Enter dentro del `<form role="search">`). Mientras hay cambios pendientes, junto a las acciones aparece `Cambios sin aplicar` y el toggle de filtros muestra un punto; **Buscar** queda activo. Sin cambios pendientes, el botón usa `aria-disabled="true"` pero permanece enfocable y activarlo no es mudo: avisa que los filtros ya están aplicados o, si hubo un fallo, reintenta la búsqueda. Los chips de **Filtros activos** reflejan solo lo aplicado en la URL y se quitan al instante: quitar un chip, limpiar o paginar navega y refiltra de inmediato. La URL es la fuente de verdad para deep links y atrás/adelante; `q`, `categoria`, `comuna` y `page` se normalizan/validan contra los maestros antes de pedir y una página fuera de rango ofrece volver a la página 1. Quitar un chip descarta solo el borrador de esa dimensión; los borradores de las otras dimensiones se conservan. Al quitar todos los filtros aplicados aparece una línea compacta con **Deshacer** durante 10 s; cualquier otra acción (Buscar, quitar un chip, paginar o reintentar) la cancela. En móvil, cuando el panel sale de pantalla, queda una barra sticky con el toggle y **Buscar**; el toggle devuelve el scroll al panel y abre los selects. Se mantiene el `<select>` nativo etiquetado: no se sustituye por typeahead. La cobertura regional sigue diciendo “Gran Santiago” porque esa es la data sembrada; derivarla del backend requiere un contrato nuevo y queda fuera del alcance por el momento.
 
 ### Estados vacíos y errores
 Un vacío con filtros ofrece quitar cada filtro aplicado (como máximo tres) y, si hay más de uno, quitar todos; un vacío sin oferta pública queda dirigido al trabajador con **Publicar servicio** como acción primaria y **Ver categorías** como secundaria. Los fallos de red/servidor muestran **Reintentar**; un fallo de recurso no encontrado (`404/400` sin filtro recuperable) evita ofrecer un reintento inútil. Los anuncios de estado usan una live region polite; los errores accionados por el usuario mueven el foco al encabezado del estado (sin duplicar con `role="alert"`). La paginación queda fuera de `#resultados`, así que sigue operable mientras la grilla está `inert`: muestra extremos, página actual y vecinas con elipsis, mantiene el foco en el botón pulsado y anuncia el cambio por la live region.
@@ -206,10 +206,10 @@ Superficie blanca, borde `1px` Línea, radio `12px`, sombra mínima en reposo. E
 ### Inputs / Select / Textarea
 Fondo Papel de Mostrador (`#f7faf9`), borde `1px` Línea, radio `8px`, padding `12px 16px`. Placeholder en Tinta Apagada. Focus: borde Taller Teal + halo `0 0 0 3px` Lavado de Taller. Error de campo en rojo señal (`#b91c1c`) bajo el control.
 
-### Navigation (Header)
+### Navegación (Header)
 Header fijo, fondo papel translúcido con blur (`rgba(247,250,249,0.92)`), borde inferior Línea. Links en Tinta Suave; activo/hover en Taller Teal, activo con subrayado de `2px`. En móvil colapsa a menú vertical.
 
-### Alerts
+### Alertas
 Bloques de feedback con borde suave y fondo tintado: error (rojo claro), éxito (verde/teal claro), info (ámbar claro). Se usan para estado del sistema, nunca como decoración.
 
 ## Do's and Don'ts

@@ -1,5 +1,6 @@
 package com.skilllink.backend.services.impl;
 
+import com.skilllink.backend.auth.RequestRateLimiter;
 import com.skilllink.backend.exceptions.ConflictoException;
 import com.skilllink.backend.exceptions.RecursoNoEncontradoException;
 import com.skilllink.backend.exceptions.SolicitudInvalidaException;
@@ -15,6 +16,7 @@ import com.skilllink.backend.repositories.PersonaRepository;
 import com.skilllink.backend.repositories.ServicioRepository;
 import com.skilllink.backend.repositories.SolicitudContactoRepository;
 import com.skilllink.backend.services.SolicitudService;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -26,13 +28,21 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class SolicitudServiceImpl implements SolicitudService {
 
+    private static final int MAX_SOLICITUDES_POR_HORA = 20;
+    private static final Duration VENTANA_SOLICITUDES = Duration.ofHours(1);
+
     private final SolicitudContactoRepository solicitudRepository;
     private final ServicioRepository servicioRepository;
     private final PersonaRepository personaRepository;
+    private final RequestRateLimiter requestRateLimiter;
 
     @Override
     @Transactional
     public SolicitudDto crear(Long personaId, Long servicioId, CrearSolicitudRequest request) {
+        requestRateLimiter.verificar(
+                "solicitud:" + personaId, MAX_SOLICITUDES_POR_HORA, VENTANA_SOLICITUDES,
+                "Demasiadas solicitudes enviadas. Probá más tarde.");
+
         Servicio servicio = servicioRepository.findById(servicioId)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Servicio no encontrado"));
 

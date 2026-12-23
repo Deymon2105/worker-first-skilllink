@@ -21,9 +21,9 @@ Monorepo sin scripts en la raíz: `backend/` (Spring Boot 4.2, Java 25, `./mvnw`
 
 ## Reglas no obvias del código
 
-- `docs/CONTEXT.md` es la spec de producto/MVP. Si choca con configuración o código, verifica la fuente ejecutable y corrige el doc. Ejemplo real: dice `Agregar*Request` y `CorsConfig/JwtConfig`; el código usa `Crear*Request` y `SecurityConfig/JwtProperties`.
+- `docs/CONTEXT.md` es la spec de producto. Si choca con configuración o código, verifica la fuente ejecutable y corrige el doc. Ejemplo real: dice `Agregar*Request` y `CorsConfig/JwtConfig`; el código usa `Crear*Request` y `SecurityConfig/JwtProperties`.
 - Backend: `controller/` recibe `models/requests/` y devuelve `models/dto/`; nunca exponer entidades JPA. Autorización por dueño (`perfil.persona_id` == id del JWT), no por rol de "trabajador". Rutas `/api/v1/admin/**` exigen `ROLE_ADMIN` (acciones destructivas con audit log). Precios `BigDecimal`/`NUMERIC(10,2)`, fechas `LocalDate`/`LocalDateTime`.
 - Contacto (email/teléfono) solo se revela cuando existe solicitud `ACEPTADA`. No lo expongas en catálogo/perfil público ni inventes mocks de API para "probar".
 - Auth: access token solo en memoria; refresh en cookie `HttpOnly; SameSite=Strict`, path `/api/v1/auth`, hasheada en DB. El interceptor hace **un** refresh en 401 (rutas no-auth explícitas excluidas: login/register/refresh/logout; `/auth/me` sí refresca); no persistas tokens en `localStorage`.
 - Frontend: Angular standalone, zoneless, Signals, CSR, sin SSR/Material; rutas lazy en `app.routes.ts`; contratos de API espejo en `core/models.ts`. Los datos vienen siempre de la API.
-- Fuera del MVP: pagos, chat, reseñas, notificaciones y upload de imágenes (solo `imagen_url` externa).
+- Fuera del alcance por el momento: pagos, chat, reseñas, notificaciones y upload de imágenes (solo `imagen_url` externa).

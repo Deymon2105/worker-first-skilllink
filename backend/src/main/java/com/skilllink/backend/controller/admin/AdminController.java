@@ -12,10 +12,10 @@ import com.skilllink.backend.models.requests.ActualizarCertificacionEstadoReques
 import com.skilllink.backend.models.requests.ActualizarEstadoRequest;
 import com.skilllink.backend.models.requests.ActualizarRolRequest;
 import com.skilllink.backend.models.requests.CrearCategoriaRequest;
+import com.skilllink.backend.models.requests.ModerarServicioRequest;
 import com.skilllink.backend.services.AdminService;
 import jakarta.validation.Valid;
 import java.util.List;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -70,10 +70,9 @@ public class AdminController {
     }
 
     @PatchMapping("/servicios/{id}/moderacion")
-    public AdminServicioDto moderar(@PathVariable Long id, @RequestBody Map<String, Boolean> body) {
-        boolean activo = Boolean.TRUE.equals(body.get("activo"));
-        boolean eliminado = Boolean.TRUE.equals(body.get("eliminado"));
-        return adminService.moderarServicio(currentUser.id(), id, activo, eliminado);
+    public AdminServicioDto moderar(
+            @PathVariable Long id, @Valid @RequestBody ModerarServicioRequest req) {
+        return adminService.moderarServicio(currentUser.id(), id, req.activo(), req.eliminado());
     }
 
     @GetMapping("/certificaciones")

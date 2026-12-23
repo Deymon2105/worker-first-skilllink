@@ -36,6 +36,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class AdminServiceImpl implements AdminService {
 
+    private static final int MAX_PAGE_SIZE = 100;
+
     private final PersonaRepository personaRepository;
     private final PerfilRepository perfilRepository;
     private final ServicioRepository servicioRepository;
@@ -47,7 +49,7 @@ public class AdminServiceImpl implements AdminService {
     @Override
     @Transactional(readOnly = true)
     public PageResponse<AdminUsuarioDto> usuarios(int page, int size) {
-        var p = personaRepository.findAll(PageRequest.of(page, size, Sort.by("id").descending()))
+        var p = personaRepository.findAll(pageable(page, size, Sort.by("id").descending()))
                 .map(this::toUsuarioDto);
         return PageResponse.of(p);
     }
@@ -81,9 +83,15 @@ public class AdminServiceImpl implements AdminService {
     @Override
     @Transactional(readOnly = true)
     public PageResponse<AdminServicioDto> servicios(int page, int size) {
-        var p = servicioRepository.findAll(PageRequest.of(page, size, Sort.by("id").descending()))
+        var p = servicioRepository.findAll(pageable(page, size, Sort.by("id").descending()))
                 .map(this::toServicioDto);
         return PageResponse.of(p);
+    }
+
+    private static PageRequest pageable(int page, int size, Sort sort) {
+        int pagina = Math.max(page, 0);
+        int tamano = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+        return PageRequest.of(pagina, tamano, sort);
     }
 
     @Override
@@ -107,12 +115,9 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     @Transactional
-    public AdminCertificacionDto validarCertificacion(Long actorId, Long certId, String estado) {
+    public AdminCertificacionDto validarCertificacion(Long actorId, Long certId, EstadoCertificacion nuevo) {
         Certificacion c = certificacionRepository.findById(certId)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Certificación no encontrada"));
-        EstadoCertificacion nuevo;
-        try { nuevo = EstadoCertificacion.valueOf(estado); }
-        catch (Exception e) { throw new SolicitudInvalidaException("Estado inválido"); }
         if (nuevo == EstadoCertificacion.PENDIENTE) {
             throw new SolicitudInvalidaException("El estado debe ser APROBADA o RECHAZADA");
         }
@@ -137,7 +142,7 @@ public class AdminServiceImpl implements AdminService {
         Categoria c = new Categoria();
         c.setNombre(request.nombre().trim());
         c.setSlug(slug);
-        c.setDescripcion(trimToNull(request.iconoUrl()));
+        c.setDescripcion(trimToNull(request.descripcion()));
         categoriaRepository.save(c);
         auditService.registrar(actorId, "CREAR_CATEGORIA", "categoria", c.getId(), c.getSlug());
         return Mappers.categoria(c);
@@ -154,7 +159,7 @@ public class AdminServiceImpl implements AdminService {
         });
         c.setNombre(request.nombre().trim());
         c.setSlug(slug);
-        c.setDescripcion(trimToNull(request.iconoUrl()));
+        c.setDescripcion(trimToNull(request.descripcion()));
         auditService.registrar(actorId, "ACTUALIZAR_CATEGORIA", "categoria", id, slug);
         return Mappers.categoria(c);
     }

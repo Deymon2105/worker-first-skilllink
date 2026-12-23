@@ -7,6 +7,7 @@ import com.skilllink.backend.models.dto.AdminServicioDto;
 import com.skilllink.backend.models.dto.AdminUsuarioDto;
 import com.skilllink.backend.models.dto.CategoriaDto;
 import com.skilllink.backend.models.dto.PageResponse;
+import com.skilllink.backend.models.entities.EstadoCertificacion;
 import com.skilllink.backend.models.requests.CrearCategoriaRequest;
 import java.util.List;
 
@@ -19,7 +20,7 @@ public interface AdminService {
     AdminServicioDto moderarServicio(Long actorId, Long servicioId, boolean activo, boolean eliminado);
 
     List<AdminCertificacionDto> certificacionesPendientes();
-    AdminCertificacionDto validarCertificacion(Long actorId, Long certId, String estado);
+    AdminCertificacionDto validarCertificacion(Long actorId, Long certId, EstadoCertificacion estado);
 
     List<CategoriaDto> categorias();
     CategoriaDto crearCategoria(Long actorId, CrearCategoriaRequest request);

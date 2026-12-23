@@ -1,8 +1,10 @@
 package com.skilllink.backend.services.impl;
 
+import com.skilllink.backend.auth.ClientIpResolver;
 import com.skilllink.backend.auth.JwtService;
 import com.skilllink.backend.auth.LoginRateLimiter;
 import com.skilllink.backend.auth.RefreshTokenService;
+import com.skilllink.backend.auth.RequestRateLimiter;
 import com.skilllink.backend.exceptions.ConflictoException;
 import com.skilllink.backend.exceptions.CredencialesInvalidasException;
 import com.skilllink.backend.exceptions.RecursoNoEncontradoException;
@@ -18,18 +20,19 @@ import com.skilllink.backend.models.requests.RegistroRequest;
 import com.skilllink.backend.repositories.PerfilRepository;
 import com.skilllink.backend.repositories.PersonaRepository;
 import com.skilllink.backend.services.AuthService;
-import jakarta.servlet.http.HttpServletRequest;
+import java.time.Duration;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
+
+    private static final int MAX_REGISTROS_POR_IP = 5;
+    private static final Duration VENTANA_REGISTRO = Duration.ofHours(1);
 
     private final PersonaRepository personaRepository;
     private final PerfilRepository perfilRepository;
@@ -37,10 +40,17 @@ public class AuthServiceImpl implements AuthService {
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
     private final LoginRateLimiter loginRateLimiter;
+    private final RequestRateLimiter requestRateLimiter;
+    private final ClientIpResolver clientIpResolver;
 
     @Override
     @Transactional
     public AuthResult registrar(RegistroRequest request) {
+        String ip = clientIpResolver.actual();
+        requestRateLimiter.verificar(
+                "registro:" + ip, MAX_REGISTROS_POR_IP, VENTANA_REGISTRO,
+                "Demasiados registros desde esta red. Probá más tarde.");
+
         String email = request.email().trim().toLowerCase();
         if (personaRepository.existsByEmailIgnoreCase(email)) {
             throw new ConflictoException("Ya existe una cuenta con ese email");
@@ -64,7 +74,7 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public AuthResult login(LoginRequest request) {
         String email = request.email().trim().toLowerCase();
-        String ip = ipActual();
+        String ip = clientIpResolver.actual();
         try {
             loginRateLimiter.verificar(email, ip);
         } catch (LoginRateLimiter.LoginRateLimitException ex) {
@@ -84,20 +94,6 @@ public class AuthServiceImpl implements AuthService {
 
         loginRateLimiter.registrarExito(email);
         return nuevoAcceso(persona);
-    }
-
-    private static String ipActual() {
-        ServletRequestAttributes attrs =
-                (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-        if (attrs == null) {
-            return "desconocida";
-        }
-        HttpServletRequest request = attrs.getRequest();
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();
-        }
-        return request.getRemoteAddr();
     }
 
     @Override
